@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calm MVP — AI 에이전트 명상 앱</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="phone">
+
+  <header class="app-header">
+    <div class="brand">🌙 <span>calm.ai</span></div>
+    <button class="icon-btn" id="settingsBtn" aria-label="설정">⚙️</button>
+  </header>
+
+  <main id="screens">
+
+    <!-- HOME -->
+    <section class="screen" id="screen-home" data-screen="home">
+      <h1 class="greeting" id="greeting">안녕하세요 👋</h1>
+      <p class="subtitle">지금 기분이 어떠신가요?</p>
+      <div class="mood-row" id="moodRow"></div>
+
+      <div class="card daily-card" id="dailyCard">
+        <div class="daily-label">오늘의 추천</div>
+        <div class="daily-title" id="dailyTitle">기분을 선택하면 추천이 나타나요</div>
+        <button class="btn btn-primary" id="dailyStartBtn" disabled>시작하기</button>
+      </div>
+
+      <div class="quick-actions">
+        <button class="quick-btn" data-prompt="bedtime_routine">🛏️<span>취침 루틴</span></button>
+        <button class="quick-btn" data-prompt="panic_sos">🆘<span>불안 SOS</span></button>
+        <button class="quick-btn" data-prompt="morning_focus">☀️<span>아침 집중</span></button>
+      </div>
+
+      <h2 class="section-title">바로가기</h2>
+      <div class="grid-2">
+        <button class="tile" data-nav="chat">💬<span>대화로 요청하기</span></button>
+        <button class="tile" data-nav="breathing">🫁<span>호흡 운동</span></button>
+        <button class="tile" data-nav="soundscape">🌧️<span>사운드스케이프</span></button>
+        <button class="tile" data-nav="library">📚<span>보관함</span></button>
+      </div>
+    </section>
+
+    <!-- CHAT -->
+    <section class="screen" id="screen-chat" data-screen="chat">
+      <h2 class="section-title">에이전트에게 요청하기</h2>
+      <div class="chat-log" id="chatLog"></div>
+      <div class="suggestion-chips" id="suggestionChips">
+        <button class="chip" data-msg="오늘 너무 불안해요. 진정할 수 있는 걸 알려줘">불안해요</button>
+        <button class="chip" data-msg="잠이 안 와요. 10분짜리 자기 전 명상 해줘">잠이 안 와요</button>
+        <button class="chip" data-msg="빗소리 들으면서 쉬고 싶어">빗소리 듣고 싶어</button>
+        <button class="chip" data-msg="집중이 안 돼요. 호흡 운동 추천해줘">집중이 안 돼요</button>
+      </div>
+      <form class="chat-input-row" id="chatForm">
+        <input type="text" id="chatInput" placeholder="예: 자기 전 10분 명상 부탁해요" autocomplete="off" />
+        <button type="submit" class="btn btn-primary" id="chatSendBtn">보내기</button>
+      </form>
+    </section>
+
+    <!-- BREATHING -->
+    <section class="screen" id="screen-breathing" data-screen="breathing">
+      <h2 class="section-title">호흡 운동</h2>
+      <div class="goal-row" id="breathGoalRow"></div>
+      <div class="breath-stage">
+        <div class="breath-bubble" id="breathBubble"><span id="breathPhaseLabel">시작</span></div>
+      </div>
+      <div class="breath-info" id="breathInfo">목표를 선택하면 패턴이 생성됩니다</div>
+      <div class="player-controls">
+        <button class="btn btn-primary" id="breathStartBtn" disabled>시작</button>
+        <button class="btn btn-ghost" id="breathStopBtn" disabled>정지</button>
+      </div>
+    </section>
+
+    <!-- SOUNDSCAPE -->
+    <section class="screen" id="screen-soundscape" data-screen="soundscape">
+      <h2 class="section-title">사운드스케이프</h2>
+      <p class="subtitle">여러 사운드를 섞어 나만의 배경음을 만들어보세요 (합성 사운드)</p>
+      <div id="soundMixer" class="sound-mixer"></div>
+      <div class="player-controls">
+        <button class="btn btn-ghost" id="soundStopAllBtn">전체 정지</button>
+      </div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section class="screen" id="screen-library" data-screen="library">
+      <h2 class="section-title">보관함</h2>
+      <div class="tabs" id="libraryTabs">
+        <button class="tab-btn active" data-tab="sessions">세션 기록</button>
+        <button class="tab-btn" data-tab="moods">기분 기록</button>
+      </div>
+      <div id="libraryList" class="library-list"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="screen" id="screen-settings" data-screen="settings">
+      <h2 class="section-title">설정</h2>
+      <div class="card">
+        <label class="field-label" for="voiceSelect">내레이션 음성 (브라우저 TTS)</label>
+        <select id="voiceSelect"></select>
+      </div>
+      <div class="card">
+        <label class="field-label" for="rateRange">말하기 속도: <span id="rateValue">1.0</span></label>
+        <input type="range" id="rateRange" min="0.6" max="1.4" step="0.1" value="1.0" />
+      </div>
+      <div class="card">
+        <label class="field-label">
+          <input type="checkbox" id="notifToggle" checked />
+          저녁 취침 알림 (목업)
+        </label>
+      </div>
+      <button class="btn btn-ghost" id="clearDataBtn">보관함 데이터 초기화</button>
+    </section>
+
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tab-item active" data-nav="home"><span>🏠</span>홈</button>
+    <button class="tab-item" data-nav="chat"><span>💬</span>대화</button>
+    <button class="tab-item" data-nav="breathing"><span>🫁</span>호흡</button>
+    <button class="tab-item" data-nav="soundscape"><span>🌧️</span>사운드</button>
+    <button class="tab-item" data-nav="library"><span>📚</span>보관함</button>
+  </nav>
+
+  <!-- PLAYER OVERLAY (Meditation / Sleep Story) -->
+  <div class="player-overlay hidden" id="playerOverlay">
+    <div class="player-sheet">
+      <button class="icon-btn close-btn" id="playerCloseBtn">✕</button>
+      <div class="player-kind" id="playerKind">가이드 명상</div>
+      <h2 class="player-title" id="playerTitle">제목</h2>
+      <div class="player-progress-track">
+        <div class="player-progress-fill" id="playerProgressFill"></div>
+      </div>
+      <div class="player-segment-index" id="playerSegmentIndex">0 / 0</div>
+      <div class="player-text" id="playerText">텍스트가 여기에 표시됩니다.</div>
+      <div class="player-controls">
+        <button class="btn btn-ghost" id="playerPrevBtn">이전</button>
+        <button class="btn btn-primary" id="playerPlayBtn">재생</button>
+        <button class="btn btn-ghost" id="playerNextBtn">다음</button>
+      </div>
+      <div class="player-meta" id="playerMeta"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <footer class="disclaimer">
+    본 앱은 교육용 MVP 데모입니다. 의료적 조언을 대체하지 않으며, 지속적인 수면·불안 증상은 전문가와 상담하세요.
+  </footer>
+</div>
+
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
